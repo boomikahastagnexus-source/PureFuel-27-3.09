@@ -1,0 +1,373 @@
+/* =============================== GALLERY SAFE SCOPE =============================== */
+section.gallery {
+  --n: 10;
+  position: relative;
+  min-height: 80vh;
+  background: #000;
+  color: #dedede;
+  isolation: isolate;
+  overflow: visible;
+  font-family: system-ui, sans-serif;
+}
+
+section.gallery * {
+  box-sizing: border-box;
+  margin: 0;
+}
+/* =======Heading======= */
+
+.gallery-heading {
+    position: absolute;   /* position relative to page */
+    top: 50px;            /* distance from top */
+    left: 50%;            /* center horizontally */
+    transform: translateX(-50%); /* adjust for exact center */
+    text-align: center;   /* center text inside */
+    z-index: 10;          /* ensure it’s above other content */
+}
+
+
+/* =============================== VARIABLES =============================== */
+@property --k {
+  syntax: '<number>';
+  initial-value: 2;
+  inherits: true;
+}
+
+@property --ang {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.gallery-page {
+  height: calc(var(--n) * 100%);
+  position: relative;
+}
+
+/* =============================== HEADER =============================== */
+section.gallery>header {
+  text-align: center;
+  padding: 1rem;
+}
+
+/* =============================== SCENE =============================== */
+section.gallery main.scene {
+  display: grid;
+  place-items: center;
+  perspective: 50em;
+}
+
+section.gallery article:has(video) header {
+  display: none;
+}
+
+section.gallery article video {
+  transform: translateZ(0.1px);
+}
+
+section.gallery article video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateZ(0.1px);
+  backface-visibility: visible;
+}
+
+section.gallery article:has(video) {
+  transform-style: flat;
+}
+
+section.gallery article:has(video) figure {
+  transform: scale(1.04);
+}
+
+/* =============================== ASSEMBLY =============================== */
+/* section.gallery section.assembly { --dir: 0; --r: 3 / 4; --w: clamp(15em, 22vw, 20em); --z: calc(-0.5 * var(--w) / tan(.5turn / var(--n))); position: relative; display: grid; transform-style: preserve-3d; translate: 0 0 var(--z); animation: autoRotate 25s linear infinite; } @keyframes autoRotate { from { --k: 0; } to { --k: 1; } } */
+/* section.gallery section.assembly {
+  --dir: 0;
+  --r: 3 / 4;
+  --w: clamp(15em, 22vw, 20em);
+  --z: calc(-0.5 * var(--w) / tan(.5turn / var(--n)));
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--z)) rotateY(calc(var(--k) * -360deg));
+  animation: autoRotate 25s linear infinite;
+} */
+
+/* =============================== CARD POSITIONING =============================== */
+/* section.gallery article { grid-area: 1 / 1; position: relative; width: var(--w); aspect-ratio: var(--r); transform-style: preserve-3d; --j: calc(var(--i) / var(--n)); transform: rotateY(calc(var(--j) * 360deg)) translateZ(var(--z)); } */
+section.gallery article {
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--w);
+  aspect-ratio: var(--r);
+  transform-style: preserve-3d;
+  --j: calc(var(--i) / var(--n));
+  transform: rotateY(calc(var(--j) * 360deg)) translateZ(var(--z));
+}
+
+
+
+/* =============================== CARD FACES =============================== */
+section.gallery article header,
+section.gallery article figure {
+  position: absolute;
+  inset: 0;
+  border-radius: .7em;
+  overflow: hidden;
+  backface-visibility: hidden;
+  /* box-shadow: 0 20px 40px #000; */
+  transition: transform .45s ease;
+}
+
+/* FRONT (IMAGE / VIDEO) */
+section.gallery article figure {
+  transform: rotateY(0deg);
+}
+
+/* BACK (TEXT) */
+section.gallery article header {
+  transform: rotateY(180deg);
+  display: grid;
+  place-content: center;
+  background: #111;
+}
+
+/* =============================== IMAGE FLIP ON HOVER =============================== */
+section.gallery article:hover figure {
+  transform: rotateY(180deg);
+}
+
+section.gallery article:hover header {
+  transform: rotateY(360deg);
+}
+
+/* ===== FIX: IMAGE VISIBLE ON BOTH SIDES (NO LOGIC CHANGE) ===== */
+
+/* Keep full 3D stacking */
+section.gallery article {
+  transform-style: preserve-3d;
+}
+
+/* Push image face slightly forward */
+section.gallery article figure {
+  transform: translateZ(2px);
+  backface-visibility: hidden;
+}
+
+/* Keep text face slightly behind */
+section.gallery article header {
+  transform: rotateY(180deg) translateZ(0);
+}
+
+
+/* =============================== IMAGE / VIDEO =============================== */
+section.gallery img,
+section.gallery video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =============================== VIDEO CARDS – NEVER FLIP =============================== */
+section.gallery article:has(video) figure,
+section.gallery article:has(video) header {
+  transform: rotateY(0deg) !important;
+}
+
+/* =============================== RESPONSIVE =============================== */
+@media (max-width: 768px) {
+  section.gallery section.assembly {
+    animation: none;
+    --w: clamp(10em, 85vw, 22em);
+  }
+}
+
+/* =============================== ASSEMBLY (ROTATING RING) =============================== */
+section.gallery section.assembly {
+  --dir: 0;
+  --r: 3 / 4;
+   --w: clamp(20em, 28vw, 26em);
+  --z: calc(-0.5 * var(--w) / tan(.5turn / var(--n)));
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  /* ✅ THIS IS THE MISSING ROTATION */
+  transform: translateZ(var(--z)) rotateY(calc(var(--k) * -360deg));
+  animation: autoRotate 25s linear infinite;
+}
+
+/* =============================== AUTO ROTATION =============================== */
+@keyframes autoRotate {
+  from {
+    --k: 0;
+  }
+
+  to {
+    --k: 1;
+  }
+}
+
+/* =============================== CARD POSITIONING AROUND RING =============================== */
+section.gallery article {
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--w);
+  aspect-ratio: var(--r);
+  transform-style: preserve-3d;
+  --j: calc(var(--i) / var(--n));
+  transform: rotateY(calc(var(--j) * 360deg)) translateZ(var(--z));
+}
+
+article figure video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  backface-visibility: hidden;
+  /* prevent flip artifacts */
+  pointer-events: none;
+  /* don't block scroll */
+}
+
+article {
+  transform-style: preserve-3d;
+}
+
+/* ================================= MOBILE RESPONSIVE ZOOM ================================ */
+@media (max-width: 768px) {
+  article figure {
+    transform: scale(1);
+    transition: transform 0.5s ease;
+  }
+}
+
+/* Ensure both front and back of image cards show the same image */
+article {
+  perspective: 1000px;
+  /* maintain 3D effect */
+  position: relative;
+}
+
+article figure {
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+/* Front and back use the same image from --url */
+article figure::before,
+article figure::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--url) center/cover no-repeat;
+  border-radius: 12px;
+  /* match your card style */
+  /* backface-visibility: hidden; */
+}
+
+/* Make figure the visible face */
+article figure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+/* Force image to fill the card */
+article figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* REMOVE the black/background face that hides the image */
+article::before,
+article::after {
+  display: none !important;
+}
+
+/* FORCE figure to be the card face */
+article figure {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  /* backface-visibility: hidden; */
+  overflow: hidden;
+}
+
+
+
+/* ===== SAFE GAP BETWEEN CARDS (NO LOGIC CHANGE) ===== */
+section.gallery article figure {
+  padding: 20px; /* 👈 controls gap */
+  box-sizing: border-box;
+  background: transparent;
+}
+
+section.gallery article figure img,
+section.gallery article figure::before,
+section.gallery article figure::after {
+  border-radius: 20px;
+}
+/* Keep images always visible on both sides */
+section.gallery article figure {
+  transform: translateZ(2px) !important; /* front image stays forward */
+  backface-visibility: visible !important; /* make back visible too */
+}
+
+/* Keep header behind image */
+section.gallery article header {
+  transform: rotateY(180deg) translateZ(0) !important;
+  background: transparent !important;
+  z-index: 1; /* lower than figure */
+}
+
+/* ================== HOVER FLIP FOR IMAGE CARDS ONLY ================== */
+
+/* Ensure article preserves 3D */
+section.gallery article {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+/* Front face */
+section.gallery article figure {
+  transform: rotateY(0deg);
+  backface-visibility: hidden;
+  transition: transform 0.6s ease;
+}
+
+/* Back face */
+section.gallery article header {
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  transition: transform 0.6s ease;
+  z-index: 1; /* behind the figure */
+}
+
+/* Hover flip for image cards only */
+section.gallery article:not(:has(video)):hover figure {
+  transform: rotateY(180deg) !important;
+}
+
+section.gallery article:not(:has(video)):hover header {
+  transform: rotateY(0deg) !important;
+}
+
+/* Video cards never flip */
+section.gallery article:has(video) figure,
+section.gallery article:has(video) header {
+  transform: rotateY(0deg) !important;
+}
+
+@media (max-width: 768px) {
+  section.gallery article video {
+    pointer-events: none;
+  }
+}
